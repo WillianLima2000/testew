@@ -1,0 +1,1476 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NexFin — Gestão Financeira Corporativa & Pessoal</title>
+    <!-- Font & Icons -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="theme-dark">
+    <div id="app" class="app-layout">
+        
+        <!-- ================= SIDEBAR ================= -->
+        <aside id="sidebar" class="app-sidebar">
+            <div class="sidebar-header">
+                <div class="brand-container">
+                    <div class="brand-logo">
+                        <i class="fa-solid fa-chart-pie"></i>
+                    </div>
+                    <div class="brand-meta">
+                        <span class="brand-title">NexFin</span>
+                        <span class="brand-subtitle">Financial Operating System</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Workspace Switcher -->
+            <div class="workspace-card">
+                <div class="workspace-avatar">WM</div>
+                <div class="workspace-info">
+                    <span class="workspace-name">Willian Mabi</span>
+                    <span class="workspace-plan"><i class="fa-solid fa-shield-halved"></i> Plano Platinum</span>
+                </div>
+                <button class="btn-icon-subtle" title="Configurações"><i class="fa-solid fa-ellipsis-vertical"></i></button>
+            </div>
+
+            <!-- Navigation Links -->
+            <nav class="sidebar-nav">
+                <div class="nav-section-title">VISÃO GERAL</div>
+                <button class="nav-link active" data-page="dashboard">
+                    <i class="fa-solid fa-chart-simple"></i>
+                    <span>Dashboard Executivo</span>
+                </button>
+                <button class="nav-link" data-page="transactions">
+                    <i class="fa-solid fa-receipt"></i>
+                    <span>Livro Caixa / Transações</span>
+                    <span class="badge-counter" id="badge-tx-count">0</span>
+                </button>
+
+                <div class="nav-section-title">ATIVOS & PASSIVOS</div>
+                <button class="nav-link" data-page="accounts">
+                    <i class="fa-solid fa-building-columns"></i>
+                    <span>Contas Bancárias</span>
+                </button>
+                <button class="nav-link" data-page="cards">
+                    <i class="fa-solid fa-credit-card"></i>
+                    <span>Cartões de Crédito</span>
+                </button>
+
+                <div class="nav-section-title">ESTRATÉGIA & GESTÃO</div>
+                <button class="nav-link" data-page="budget">
+                    <i class="fa-solid fa-bullseye"></i>
+                    <span>Orçamentos & Metas</span>
+                </button>
+                <button class="nav-link" data-page="categories">
+                    <i class="fa-solid fa-shapes"></i>
+                    <span>Centros de Custo</span>
+                </button>
+                <button class="nav-link" data-page="reports">
+                    <i class="fa-solid fa-arrow-trend-up"></i>
+                    <span>Relatórios & DRE</span>
+                </button>
+                <button class="nav-link" data-page="irpf">
+                    <i class="fa-solid fa-landmark-dome"></i>
+                    <span>Declaração IRPF</span>
+                    <span class="badge-gov">Gov.br</span>
+                </button>
+            </nav>
+
+            <!-- Quick Account Overview in Sidebar Footer -->
+            <div class="sidebar-footer">
+                <div class="quick-status-widget">
+                    <div class="quick-status-row">
+                        <span class="status-label">Liquidez Total</span>
+                        <span class="status-val tabular-nums" id="sidebar-net-worth">R$ 0,00</span>
+                    </div>
+                    <div class="quick-status-row">
+                        <span class="status-label">Faturas Abertas</span>
+                        <span class="status-val danger tabular-nums" id="sidebar-cards-due">R$ 0,00</span>
+                    </div>
+                </div>
+                <button class="btn btn-primary btn-block btn-new-tx" id="btn-sidebar-new-tx">
+                    <i class="fa-solid fa-plus"></i>
+                    <span>Lançar Transação</span>
+                </button>
+            </div>
+        </aside>
+
+        <!-- ================= MAIN VIEWPORT ================= -->
+        <div class="app-viewport">
+            <!-- Global Top Bar -->
+            <header class="app-topbar">
+                <div class="topbar-left">
+                    <button id="btn-toggle-sidebar" class="btn-icon mobile-trigger" title="Alternar Menu">
+                        <i class="fa-solid fa-bars"></i>
+                    </button>
+
+                    <!-- Period Controller -->
+                    <div class="period-navigator">
+                        <button class="btn-period-step" id="btn-prev-period" title="Mês Anterior">
+                            <i class="fa-solid fa-chevron-left"></i>
+                        </button>
+                        <div class="current-period-display">
+                            <i class="fa-regular fa-calendar"></i>
+                            <span id="period-display-text">Outubro 2026</span>
+                        </div>
+                        <button class="btn-period-step" id="btn-next-period" title="Próximo Mês">
+                            <i class="fa-solid fa-chevron-right"></i>
+                        </button>
+                        <button class="btn-period-quick" id="btn-today-period">Mês Atual</button>
+                    </div>
+                </div>
+
+                <div class="topbar-right">
+                    <!-- Quick Search / Command Bar -->
+                    <div class="topbar-search">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                        <input type="text" id="global-search-input" placeholder="Pesquisar movimentação, conta ou categoria...">
+                        <span class="search-kbd">⌘K</span>
+                    </div>
+
+                    <!-- Privacy Mode Toggle -->
+                    <button class="btn-icon" id="btn-toggle-privacy" title="Ocultar valores monetários">
+                        <i class="fa-solid fa-eye"></i>
+                    </button>
+
+                    <!-- Export Report -->
+                    <button class="btn-outline-subtle" id="btn-export-csv" title="Exportar dados para CSV">
+                        <i class="fa-solid fa-file-arrow-down"></i>
+                        <span>Exportar</span>
+                    </button>
+
+                    <!-- Action Button Primary -->
+                    <button class="btn btn-primary" id="btn-top-new-tx">
+                        <i class="fa-solid fa-plus"></i>
+                        <span>Novo Lançamento</span>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Main Content Container -->
+            <main class="app-main-content">
+
+                <!-- ================= PAGE: DASHBOARD ================= -->
+                <section id="page-dashboard" class="page-view active">
+                    <div class="view-header">
+                        <div>
+                            <h1 class="view-title">Painel Consolidado</h1>
+                            <p class="view-description">Visão executiva da posição financeira, liquidez e métricas de desempenho.</p>
+                        </div>
+                        <div class="view-actions">
+                            <div class="last-sync-badge">
+                                <span class="sync-dot"></span> Dados atualizados em tempo real
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 4 KPI Metrics Header -->
+                    <div class="kpi-grid">
+                        <!-- KPI 1: Saldo Disponível -->
+                        <div class="kpi-card">
+                            <div class="kpi-header">
+                                <span class="kpi-label">Disponibilidade Imediata</span>
+                                <div class="kpi-icon-pill neutral"><i class="fa-solid fa-vault"></i></div>
+                            </div>
+                            <div class="kpi-amount tabular-nums" id="kpi-total-balance">R$ 0,00</div>
+                            <div class="kpi-meta">
+                                <span class="meta-tag positive"><i class="fa-solid fa-check"></i> Contas Ativas</span>
+                                <span class="meta-note" id="kpi-accounts-count">0 contas integradas</span>
+                            </div>
+                        </div>
+
+                        <!-- KPI 2: Entradas / Receitas -->
+                        <div class="kpi-card">
+                            <div class="kpi-header">
+                                <span class="kpi-label">Receitas Efetivadas</span>
+                                <div class="kpi-icon-pill success"><i class="fa-solid fa-arrow-trend-up"></i></div>
+                            </div>
+                            <div class="kpi-amount positive tabular-nums" id="kpi-total-income">R$ 0,00</div>
+                            <div class="kpi-meta">
+                                <span class="meta-tag positive" id="kpi-income-trend"><i class="fa-solid fa-arrow-up"></i> Fluxo Positivo</span>
+                                <span class="meta-note">no período atual</span>
+                            </div>
+                        </div>
+
+                        <!-- KPI 3: Despesas Realizadas -->
+                        <div class="kpi-card">
+                            <div class="kpi-header">
+                                <span class="kpi-label">Despesas Totais</span>
+                                <div class="kpi-icon-pill danger"><i class="fa-solid fa-arrow-trend-down"></i></div>
+                            </div>
+                            <div class="kpi-amount negative tabular-nums" id="kpi-total-expense">R$ 0,00</div>
+                            <div class="kpi-meta">
+                                <span class="meta-tag warning" id="kpi-expense-ratio">0% da receita</span>
+                                <span class="meta-note">taxa de consumo</span>
+                            </div>
+                        </div>
+
+                        <!-- KPI 4: Resultado Operacional / Economia -->
+                        <div class="kpi-card">
+                            <div class="kpi-header">
+                                <span class="kpi-label">Resultado Operacional</span>
+                                <div class="kpi-icon-pill primary"><i class="fa-solid fa-piggy-bank"></i></div>
+                            </div>
+                            <div class="kpi-amount tabular-nums" id="kpi-net-savings">R$ 0,00</div>
+                            <div class="kpi-meta">
+                                <span class="meta-tag neutral" id="kpi-savings-rate">0% taxa de poupança</span>
+                                <span class="meta-note">superávit mensal</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Monitor de Saúde Financeira & Nível de Risco -->
+                    <div id="dashboard-risk-monitor" class="risk-monitor-container">
+                        <!-- Dynamic risk assessment card rendered by app.js -->
+                    </div>
+
+                    <!-- Split Analytics Section -->
+                    <div class="analytics-layout">
+                        <!-- Chart Left: Fluxo Financeiro -->
+                        <div class="card-panel span-8">
+                            <div class="panel-header">
+                                <div>
+                                    <h3 class="panel-title">Evolução do Fluxo de Caixa</h3>
+                                    <p class="panel-subtitle">Comparativo de entradas vs. saídas nos últimos 6 meses</p>
+                                </div>
+                                <div class="panel-badges">
+                                    <span class="legend-badge"><span class="legend-circle success"></span> Receitas</span>
+                                    <span class="legend-badge"><span class="legend-circle danger"></span> Despesas</span>
+                                </div>
+                            </div>
+                            <div class="chart-wrapper">
+                                <canvas id="chart-cashflow-main"></canvas>
+                            </div>
+                        </div>
+
+                        <!-- Chart Right: Composição de Custos -->
+                        <div class="card-panel span-4">
+                            <div class="panel-header">
+                                <div>
+                                    <h3 class="panel-title">Centros de Despesa</h3>
+                                    <p class="panel-subtitle">Distribuição por categorias analíticas</p>
+                                </div>
+                            </div>
+                            <div class="chart-wrapper-donut">
+                                <canvas id="chart-categories-donut"></canvas>
+                            </div>
+                            <div id="donut-breakdown-list" class="donut-breakdown-list"></div>
+                        </div>
+                    </div>
+
+                    <!-- Lower Section: Active Credit Cards & Recent Statement -->
+                    <div class="dashboard-bottom-grid">
+                        <!-- Credit Cards Widget -->
+                        <div class="card-panel span-5">
+                            <div class="panel-header">
+                                <div>
+                                    <h3 class="panel-title">Cartões Corporativos & Pessoais</h3>
+                                    <p class="panel-subtitle">Status de faturas, limites e datas de corte</p>
+                                </div>
+                                <button class="btn-subtle" onclick="App.navigateTo('cards')">Ver todos</button>
+                            </div>
+                            <div id="dash-cards-container" class="dash-cards-stack"></div>
+                        </div>
+
+                        <!-- Recent Ledger Widget -->
+                        <div class="card-panel span-7">
+                            <div class="panel-header">
+                                <div>
+                                    <h3 class="panel-title">Últimos Lançamentos</h3>
+                                    <p class="panel-subtitle">Registro cronológico recente de conciliação</p>
+                                </div>
+                                <button class="btn-subtle" onclick="App.navigateTo('transactions')">Extrato Completo <i class="fa-solid fa-arrow-right"></i></button>
+                            </div>
+                            <div class="table-responsive">
+                                <table class="data-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Data</th>
+                                            <th>Descrição / Centro de Custo</th>
+                                            <th>Conta / Origem</th>
+                                            <th>Status</th>
+                                            <th class="text-right">Valor Líquido</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="dash-recent-transactions"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ================= PAGE: TRANSACTIONS (LIVRO CAIXA) ================= -->
+                <section id="page-transactions" class="page-view">
+                    <div class="view-header">
+                        <div>
+                            <h1 class="view-title">Livro Razão & Extrato Financeiro</h1>
+                            <p class="view-description">Controle de liquidação, conciliação e histórico detalhado de todas as operações.</p>
+                        </div>
+                        <div class="view-actions">
+                            <button class="btn btn-outline" id="btn-filter-reset"><i class="fa-solid fa-arrow-rotate-left"></i> Limpar Filtros</button>
+                            <button class="btn btn-primary" onclick="App.openTransactionModal('expense')">
+                                <i class="fa-solid fa-plus"></i> Novo Lançamento
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Advanced Filter Toolbar -->
+                    <div class="filter-toolbar card-panel">
+                        <div class="filter-group-inputs">
+                            <div class="input-with-icon">
+                                <i class="fa-solid fa-magnifying-glass"></i>
+                                <input type="text" id="tx-search-input" placeholder="Filtrar por descrição, notas, estabelecimento...">
+                            </div>
+
+                            <div class="select-wrapper">
+                                <select id="filter-type-select" class="form-control-sm">
+                                    <option value="all">Todos os Tipos de Operação</option>
+                                    <option value="income">Apenas Receitas (+)</option>
+                                    <option value="expense">Apenas Despesas (-)</option>
+                                    <option value="transfer">Apenas Transferências (↔)</option>
+                                </select>
+                            </div>
+
+                            <div class="select-wrapper">
+                                <select id="filter-account-select" class="form-control-sm">
+                                    <option value="">Todas as Contas</option>
+                                </select>
+                            </div>
+
+                            <div class="select-wrapper">
+                                <select id="filter-category-select" class="form-control-sm">
+                                    <option value="">Todas as Categorias</option>
+                                </select>
+                            </div>
+
+                            <div class="select-wrapper">
+                                <select id="filter-status-select" class="form-control-sm">
+                                    <option value="all">Todos os Status</option>
+                                    <option value="paid">Efetivado / Conciliado</option>
+                                    <option value="pending">Pendente / Agendado</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <!-- Mini summary bar for filtered results -->
+                        <div class="filter-summary-bar">
+                            <div class="summary-metric">
+                                <span class="metric-caption">Registros:</span>
+                                <span class="metric-num" id="filter-stat-count">0</span>
+                            </div>
+                            <div class="summary-metric">
+                                <span class="metric-caption">Entradas:</span>
+                                <span class="metric-num positive tabular-nums" id="filter-stat-in">R$ 0,00</span>
+                            </div>
+                            <div class="summary-metric">
+                                <span class="metric-caption">Saídas:</span>
+                                <span class="metric-num negative tabular-nums" id="filter-stat-out">R$ 0,00</span>
+                            </div>
+                            <div class="summary-metric">
+                                <span class="metric-caption">Balanço do Período:</span>
+                                <span class="metric-num tabular-nums" id="filter-stat-balance">R$ 0,00</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Full Ledger Table -->
+                    <div class="card-panel table-panel">
+                        <div class="table-responsive">
+                            <table class="data-table ledger-table">
+                                <thead>
+                                    <tr>
+                                        <th style="width: 110px;">Data</th>
+                                        <th>Descrição & Categoria</th>
+                                        <th>Conta / Método</th>
+                                        <th style="width: 130px;">Status</th>
+                                        <th class="text-right" style="width: 160px;">Valor (BRL)</th>
+                                        <th class="text-center" style="width: 90px;">Ações</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="transactions-ledger-body">
+                                    <!-- Dynamic rows -->
+                                </tbody>
+                            </table>
+                        </div>
+                        <div id="tx-empty-state" class="empty-state-panel" style="display:none;">
+                            <i class="fa-solid fa-folder-open"></i>
+                            <h4>Nenhum lançamento localizado</h4>
+                            <p>Não há movimentações correspondentes aos filtros selecionados neste mês.</p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ================= PAGE: CONTAS BANCÁRIAS ================= -->
+                <section id="page-accounts" class="page-view">
+                    <div class="view-header">
+                        <div>
+                            <h1 class="view-title">Gestão de Contas Bancárias & Custódia</h1>
+                            <p class="view-description">Instituições financeiras integradas, saldos conciliados e liquidez patrimonial.</p>
+                        </div>
+                        <div class="view-actions">
+                            <button class="btn btn-primary" id="btn-add-account-modal">
+                                <i class="fa-solid fa-plus"></i> Cadastrar Nova Conta
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Accounts Consolidated Banner -->
+                    <div class="consolidated-metric-banner card-panel">
+                        <div class="metric-cell">
+                            <span class="cell-label">Saldo Total em Custódia</span>
+                            <span class="cell-value tabular-nums" id="accounts-page-total">R$ 0,00</span>
+                            <span class="cell-sub">Somatório de todas as contas ativas</span>
+                        </div>
+                        <div class="metric-divider"></div>
+                        <div class="metric-cell">
+                            <span class="cell-label">Contas Correntes & Pagamentos</span>
+                            <span class="cell-value tabular-nums" id="accounts-checking-total">R$ 0,00</span>
+                            <span class="cell-sub">Disponibilidade de giro</span>
+                        </div>
+                        <div class="metric-divider"></div>
+                        <div class="metric-cell">
+                            <span class="cell-label">Reservas & Aplicações</span>
+                            <span class="cell-value tabular-nums" id="accounts-investment-total">R$ 0,00</span>
+                            <span class="cell-sub">Rendimento e segurança</span>
+                        </div>
+                    </div>
+
+                    <!-- Accounts Grid -->
+                    <div id="accounts-grid-container" class="accounts-executive-grid">
+                        <!-- Dynamic Account Cards -->
+                    </div>
+                </section>
+
+                <!-- ================= PAGE: CARTÕES DE CRÉDITO ================= -->
+                <section id="page-cards" class="page-view">
+                    <div class="view-header">
+                        <div>
+                            <h1 class="view-title">Cartões de Crédito Corporativos & Premium</h1>
+                            <p class="view-description">Acompanhamento de faturas em aberto, limites concedidos, fechamento e datas de vencimento.</p>
+                        </div>
+                        <div class="view-actions">
+                            <button class="btn btn-primary" id="btn-add-card-modal">
+                                <i class="fa-solid fa-plus"></i> Adicionar Cartão
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Cards Summary Metrics -->
+                    <div class="kpi-grid">
+                        <div class="kpi-card">
+                            <div class="kpi-header"><span class="kpi-label">Fatura Consolidada (Mês)</span><i class="fa-solid fa-file-invoice-dollar text-muted"></i></div>
+                            <div class="kpi-amount negative tabular-nums" id="cards-kpi-invoices">R$ 0,00</div>
+                            <div class="kpi-meta"><span class="meta-note">comprometimento atual</span></div>
+                        </div>
+                        <div class="kpi-card">
+                            <div class="kpi-header"><span class="kpi-label">Limite Total Concedido</span><i class="fa-solid fa-shield text-muted"></i></div>
+                            <div class="kpi-amount tabular-nums" id="cards-kpi-limit-total">R$ 0,00</div>
+                            <div class="kpi-meta"><span class="meta-note">soma de todos os cartões</span></div>
+                        </div>
+                        <div class="kpi-card">
+                            <div class="kpi-header"><span class="kpi-label">Limite Disponível Global</span><i class="fa-solid fa-circle-check text-muted"></i></div>
+                            <div class="kpi-amount positive tabular-nums" id="cards-kpi-limit-available">R$ 0,00</div>
+                            <div class="kpi-meta"><span class="meta-note">margem para compras</span></div>
+                        </div>
+                        <div class="kpi-card">
+                            <div class="kpi-header"><span class="kpi-label">Taxa de Utilização</span><i class="fa-solid fa-chart-pie text-muted"></i></div>
+                            <div class="kpi-amount tabular-nums" id="cards-kpi-utilization">0.0%</div>
+                            <div class="kpi-meta"><span class="meta-tag neutral" id="cards-kpi-utilization-tag">Saudável (&lt; 30%)</span></div>
+                        </div>
+                    </div>
+
+                    <!-- Realistic Virtual Cards Layout -->
+                    <div id="cards-grid-container" class="cards-executive-grid">
+                        <!-- Dynamic Virtual Cards -->
+                    </div>
+                </section>
+
+                <!-- ================= PAGE: ORÇAMENTO & METAS ================= -->
+                <section id="page-budget" class="page-view">
+                    <div class="view-header">
+                        <div>
+                            <h1 class="view-title">Orçamento por Diretriz & Metas</h1>
+                            <p class="view-description">Planejamento preventivo de limites de despesa por categoria e disciplina orçamentária.</p>
+                        </div>
+                        <div class="view-actions">
+                            <button class="btn btn-primary" id="btn-add-budget-modal">
+                                <i class="fa-solid fa-plus"></i> Estipular Teto Orçamentário
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Global Budget Health Card -->
+                    <div class="card-panel budget-executive-summary">
+                        <div class="budget-summary-columns">
+                            <div class="summary-col">
+                                <span class="col-title">Teto Orçado Total</span>
+                                <span class="col-val tabular-nums" id="budget-sum-total">R$ 0,00</span>
+                            </div>
+                            <div class="summary-col">
+                                <span class="col-title">Execução Orçamentária Realizada</span>
+                                <span class="col-val negative tabular-nums" id="budget-sum-spent">R$ 0,00</span>
+                            </div>
+                            <div class="summary-col">
+                                <span class="col-title">Saldo Restante Disponível</span>
+                                <span class="col-val positive tabular-nums" id="budget-sum-remaining">R$ 0,00</span>
+                            </div>
+                            <div class="summary-col">
+                                <span class="col-title">Consumo Global</span>
+                                <span class="col-val tabular-nums" id="budget-sum-pct">0%</span>
+                            </div>
+                        </div>
+                        <div class="budget-master-progress">
+                            <div class="master-progress-track">
+                                <div class="master-progress-fill" id="budget-master-fill" style="width: 0%;"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Budget Categories Grid -->
+                    <div id="budget-grid-container" class="budget-items-grid"></div>
+                </section>
+
+                <!-- ================= PAGE: CATEGORIAS (CENTROS DE CUSTO) ================= -->
+                <section id="page-categories" class="page-view">
+                    <div class="view-header">
+                        <div>
+                            <h1 class="view-title">Estrutura de Categorias & Centros de Custo</h1>
+                            <p class="view-description">Classificação contábil para relatórios, auditoria de gastos e DRE pessoal.</p>
+                        </div>
+                        <div class="view-actions">
+                            <button class="btn btn-primary" id="btn-add-category-modal">
+                                <i class="fa-solid fa-plus"></i> Nova Categoria
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="category-tabs-nav">
+                        <button class="tab-button active" data-cat-type="expense">
+                            <i class="fa-solid fa-arrow-down"></i> Categorias de Despesa (<span id="cat-count-expense">0</span>)
+                        </button>
+                        <button class="tab-button" data-cat-type="income">
+                            <i class="fa-solid fa-arrow-up"></i> Categorias de Receita (<span id="cat-count-income">0</span>)
+                        </button>
+                    </div>
+
+                    <div id="categories-grid-container" class="categories-professional-grid"></div>
+                </section>
+
+                <!-- ================= PAGE: RELATÓRIOS & DRE ================= -->
+                <section id="page-reports" class="page-view">
+                    <div class="view-header">
+                        <div>
+                            <h1 class="view-title">Demonstrativo & Business Intelligence</h1>
+                            <p class="view-description">Análise aprofundada de receitas, despesas, margem de economia e histórico patrimonial.</p>
+                        </div>
+                    </div>
+
+                    <div class="analytics-layout">
+                        <!-- Left: DRE Simplificado -->
+                        <div class="card-panel span-6">
+                            <div class="panel-header">
+                                <div>
+                                    <h3 class="panel-title">DRE - Demonstrativo Mensal</h3>
+                                    <p class="panel-subtitle">Estrutura de resultado contábil do mês</p>
+                                </div>
+                            </div>
+                            <div class="dre-table-wrapper" id="dre-container">
+                                <!-- Dynamic DRE -->
+                            </div>
+                        </div>
+
+                        <!-- Right: Histórico de Lucro/Prejuízo Anual -->
+                        <div class="card-panel span-6">
+                            <div class="panel-header">
+                                <div>
+                                    <h3 class="panel-title">Resultado Líquido Acumulado (12 Meses)</h3>
+                                    <p class="panel-subtitle">Superávit ou déficit mensal</p>
+                                </div>
+                            </div>
+                            <div class="chart-wrapper">
+                                <canvas id="chart-annual-net"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ================= PAGE: IMPOSTO DE RENDA (GOV.BR / RECEITA FEDERAL) ================= -->
+                <section id="page-irpf" class="page-view">
+                    <!-- Gov.br Official Style Header -->
+                    <div class="govbr-header-banner">
+                        <div class="govbr-brand-row">
+                            <div class="govbr-emblem">
+                                <span class="govbr-logo-text">gov<span class="govbr-dot">.br</span></span>
+                                <span class="govbr-separator">|</span>
+                                <span class="govbr-agency-name">Receita Federal do Brasil</span>
+                            </div>
+                            <div class="govbr-user-badge">
+                                <span class="govbr-seal gold"><i class="fa-solid fa-award"></i> Conta Ouro</span>
+                                <span class="govbr-user-name">Willian Mabi</span>
+                                <span class="govbr-user-cpf">CPF: ***.382.918-**</span>
+                            </div>
+                        </div>
+                        <div class="govbr-info-row">
+                            <div>
+                                <h1 class="govbr-title">Meu Imposto de Renda — Exercício 2026</h1>
+                                <p class="govbr-subtitle">Declaração de Ajuste Anual do Imposto sobre a Renda da Pessoa Física (Ano-Calendário 2025/2026)</p>
+                            </div>
+                            <div class="govbr-actions">
+                                <button class="btn btn-govbr-sync" id="btn-irpf-sync-nexfin">
+                                    <i class="fa-solid fa-arrows-rotate"></i>
+                                    <span>Importar Dados do NexFin</span>
+                                </button>
+                                <button class="btn btn-outline-govbr" id="btn-irpf-print" onclick="window.print()">
+                                    <i class="fa-solid fa-print"></i>
+                                    <span>Imprimir / Gerar Recibo</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Simulator & Comparison Box (Deduções Legais vs Simplificada) -->
+                    <div class="govbr-comparative-panel card-panel">
+                        <div class="panel-header">
+                            <div>
+                                <h3 class="panel-title"><i class="fa-solid fa-calculator text-muted"></i> Opção pela Tributação — Comparativo em Tempo Real</h3>
+                                <p class="panel-subtitle">Apuração automática conforme as tabelas progressivas da Receita Federal</p>
+                            </div>
+                            <span class="status-badge paid" id="irpf-recommended-badge">
+                                <i class="fa-solid fa-star"></i> Opção Recomendada: Deduções Legais
+                            </span>
+                        </div>
+
+                        <div class="irpf-comparison-grid">
+                            <!-- Card: Deduções Legais -->
+                            <div class="irpf-calc-box active" id="box-deducoes-legais">
+                                <div class="calc-box-header">
+                                    <span class="calc-option-title">Por Deduções Legais (Completa)</span>
+                                    <span class="tag-opt" id="tag-legal-rec">Recomendada</span>
+                                </div>
+                                <div class="calc-rows-list">
+                                    <div class="calc-row">
+                                        <span>Total de Rendimentos Tributáveis:</span>
+                                        <span class="tabular-nums" id="irpf-legal-income">R$ 0,00</span>
+                                    </div>
+                                    <div class="calc-row text-muted">
+                                        <span>(-) Total de Deduções Legais (Saúde/Previdência/Educação):</span>
+                                        <span class="tabular-nums negative" id="irpf-legal-deductions">- R$ 0,00</span>
+                                    </div>
+                                    <div class="calc-row font-semibold">
+                                        <span>(=) Base de Cálculo do Imposto:</span>
+                                        <span class="tabular-nums" id="irpf-legal-base">R$ 0,00</span>
+                                    </div>
+                                    <div class="calc-row">
+                                        <span>Imposto Devido (Tabela Progressiva):</span>
+                                        <span class="tabular-nums" id="irpf-legal-due">R$ 0,00</span>
+                                    </div>
+                                    <div class="calc-row text-muted">
+                                        <span>(-) Imposto Retido na Fonte (IRRF):</span>
+                                        <span class="tabular-nums negative" id="irpf-legal-withheld">- R$ 0,00</span>
+                                    </div>
+                                </div>
+                                <div class="calc-result-footer">
+                                    <span class="result-label" id="irpf-legal-result-label">Imposto a Restituir</span>
+                                    <span class="result-val positive tabular-nums" id="irpf-legal-result-val">R$ 0,00</span>
+                                </div>
+                            </div>
+
+                            <!-- Card: Desconto Simplificado -->
+                            <div class="irpf-calc-box" id="box-desconto-simplificado">
+                                <div class="calc-box-header">
+                                    <span class="calc-option-title">Por Desconto Simplificado (Simplificada)</span>
+                                    <span class="tag-opt neutral" id="tag-simpl-rec">Alternativa</span>
+                                </div>
+                                <div class="calc-rows-list">
+                                    <div class="calc-row">
+                                        <span>Total de Rendimentos Tributáveis:</span>
+                                        <span class="tabular-nums" id="irpf-simpl-income">R$ 0,00</span>
+                                    </div>
+                                    <div class="calc-row text-muted">
+                                        <span>(-) Desconto Simplificado Padrão (20% limitado):</span>
+                                        <span class="tabular-nums negative" id="irpf-simpl-deductions">- R$ 0,00</span>
+                                    </div>
+                                    <div class="calc-row font-semibold">
+                                        <span>(=) Base de Cálculo do Imposto:</span>
+                                        <span class="tabular-nums" id="irpf-simpl-base">R$ 0,00</span>
+                                    </div>
+                                    <div class="calc-row">
+                                        <span>Imposto Devido (Tabela Progressiva):</span>
+                                        <span class="tabular-nums" id="irpf-simpl-due">R$ 0,00</span>
+                                    </div>
+                                    <div class="calc-row text-muted">
+                                        <span>(-) Imposto Retido na Fonte (IRRF):</span>
+                                        <span class="tabular-nums negative" id="irpf-simpl-withheld">- R$ 0,00</span>
+                                    </div>
+                                </div>
+                                <div class="calc-result-footer">
+                                    <span class="result-label" id="irpf-simpl-result-label">Imposto a Restituir</span>
+                                    <span class="result-val positive tabular-nums" id="irpf-simpl-result-val">R$ 0,00</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Declaratory Schedules (Fichas Oficiais) -->
+                    <div class="card-panel irpf-schedules-container">
+                        <!-- Schedules Navigation Bar -->
+                        <div class="irpf-schedules-tabs">
+                            <button class="irpf-tab-btn active" data-irpf-tab="bens">
+                                <i class="fa-solid fa-landmark"></i>
+                                <span>Bens e Direitos</span>
+                                <span class="tab-item-count" id="irpf-badge-bens">0</span>
+                            </button>
+                            <button class="irpf-tab-btn" data-irpf-tab="rend-tributaveis">
+                                <i class="fa-solid fa-file-invoice-dollar"></i>
+                                <span>Rend. Tributáveis de PJ</span>
+                                <span class="tab-item-count" id="irpf-badge-tributaveis">0</span>
+                            </button>
+                            <button class="irpf-tab-btn" data-irpf-tab="rend-isentos">
+                                <i class="fa-solid fa-shield-halved"></i>
+                                <span>Rend. Isentos & Não Tributáveis</span>
+                                <span class="tab-item-count" id="irpf-badge-isentos">0</span>
+                            </button>
+                            <button class="irpf-tab-btn" data-irpf-tab="pagamentos">
+                                <i class="fa-solid fa-receipt"></i>
+                                <span>Pagamentos Efetuados (Deduções)</span>
+                                <span class="tab-item-count" id="irpf-badge-pagamentos">0</span>
+                            </button>
+                            <button class="irpf-tab-btn" data-irpf-tab="dividas">
+                                <i class="fa-solid fa-hand-holding-dollar"></i>
+                                <span>Dívidas e Ônus Reais</span>
+                                <span class="tab-item-count" id="irpf-badge-dividas">0</span>
+                            </button>
+                        </div>
+
+                        <!-- Schedule View 1: Bens e Direitos -->
+                        <div class="irpf-schedule-view active" id="irpf-view-bens">
+                            <div class="schedule-header">
+                                <div>
+                                    <h4 class="schedule-title">Ficha: Bens e Direitos</h4>
+                                    <p class="schedule-desc">Patrimônio imobiliário, veículos, contas correntes, poupanças e posições de custódia em 31/12.</p>
+                                </div>
+                                <button class="btn btn-primary" id="btn-add-irpf-bem">
+                                    <i class="fa-solid fa-plus"></i> Novo Bem ou Direito
+                                </button>
+                            </div>
+                            <div class="table-responsive">
+                                <table class="data-table">
+                                    <thead>
+                                        <tr>
+                                            <th style="width: 140px;">Grupo / Código</th>
+                                            <th>Discriminação & Localização</th>
+                                            <th class="text-right" style="width: 170px;">Situação em 31/12/2024</th>
+                                            <th class="text-right" style="width: 170px;">Situação em 31/12/2025</th>
+                                            <th class="text-center" style="width: 90px;">Ações</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="irpf-table-bens-body"></tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- Schedule View 2: Rendimentos Tributáveis PJ -->
+                        <div class="irpf-schedule-view" id="irpf-view-rend-tributaveis">
+                            <div class="schedule-header">
+                                <div>
+                                    <h4 class="schedule-title">Ficha: Rendimentos Tributáveis Recebidos de Pessoa Jurídica</h4>
+                                    <p class="schedule-desc">Informe os dados constantes nos Informes de Rendimentos fornecidos por seus empregadores ou fontes pagadoras.</p>
+                                </div>
+                                <button class="btn btn-primary" id="btn-add-irpf-tributavel">
+                                    <i class="fa-solid fa-plus"></i> Nova Fonte Pagadora
+                                </button>
+                            </div>
+                            <div class="table-responsive">
+                                <table class="data-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Fonte Pagadora (CNPJ e Razão Social)</th>
+                                            <th class="text-right">Rendimentos Recebidos</th>
+                                            <th class="text-right">Previdência Oficial (INSS)</th>
+                                            <th class="text-right">Imposto Retido (IRRF)</th>
+                                            <th class="text-right">13º Salário</th>
+                                            <th class="text-center" style="width: 80px;">Ações</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="irpf-table-tributaveis-body"></tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- Schedule View 3: Rendimentos Isentos -->
+                        <div class="irpf-schedule-view" id="irpf-view-rend-isentos">
+                            <div class="schedule-header">
+                                <div>
+                                    <h4 class="schedule-title">Ficha: Rendimentos Isentos e Não Tributáveis</h4>
+                                    <p class="schedule-desc">Distribuição de dividendos, rendimentos de poupança, LCI, LCA e outros valores não sujeitos à tributação.</p>
+                                </div>
+                                <button class="btn btn-primary" id="btn-add-irpf-isento">
+                                    <i class="fa-solid fa-plus"></i> Novo Rendimento Isento
+                                </button>
+                            </div>
+                            <div class="table-responsive">
+                                <table class="data-table">
+                                    <thead>
+                                        <tr>
+                                            <th style="width: 90px;">Tipo</th>
+                                            <th>Descrição da Natureza / Fonte</th>
+                                            <th>Beneficiário</th>
+                                            <th class="text-right" style="width: 180px;">Valor (R$)</th>
+                                            <th class="text-center" style="width: 80px;">Ações</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="irpf-table-isentos-body"></tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- Schedule View 4: Pagamentos Efetuados -->
+                        <div class="irpf-schedule-view" id="irpf-view-pagamentos">
+                            <div class="schedule-header">
+                                <div>
+                                    <h4 class="schedule-title">Ficha: Pagamentos Efetuados (Deduções de IRPF)</h4>
+                                    <p class="schedule-desc">Despesas com saúde, planos médicos, instrução educacional, psicólogos e previdência PGBL.</p>
+                                </div>
+                                <button class="btn btn-primary" id="btn-add-irpf-pagamento">
+                                    <i class="fa-solid fa-plus"></i> Novo Pagamento Efetuado
+                                </button>
+                            </div>
+                            <div class="table-responsive">
+                                <table class="data-table">
+                                    <thead>
+                                        <tr>
+                                            <th style="width: 140px;">Código</th>
+                                            <th>Beneficiário / Prestador de Serviço</th>
+                                            <th>CPF / CNPJ</th>
+                                            <th class="text-right" style="width: 160px;">Valor Pago</th>
+                                            <th class="text-right" style="width: 160px;">Parcela Não Dedutível</th>
+                                            <th class="text-center" style="width: 80px;">Ações</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="irpf-table-pagamentos-body"></tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- Schedule View 5: Dívidas e Ônus Reais -->
+                        <div class="irpf-schedule-view" id="irpf-view-dividas">
+                            <div class="schedule-header">
+                                <div>
+                                    <h4 class="schedule-title">Ficha: Dívidas e Ônus Reais</h4>
+                                    <p class="schedule-desc">Saldos devedores de empréstimos bancários, financiamentos e obrigações em 31/12.</p>
+                                </div>
+                                <button class="btn btn-primary" id="btn-add-irpf-divida">
+                                    <i class="fa-solid fa-plus"></i> Nova Dívida / Ônus
+                                </button>
+                            </div>
+                            <div class="table-responsive">
+                                <table class="data-table">
+                                    <thead>
+                                        <tr>
+                                            <th style="width: 140px;">Código</th>
+                                            <th>Discriminação do Credor / Contrato</th>
+                                            <th class="text-right" style="width: 170px;">Situação em 31/12/2024</th>
+                                            <th class="text-right" style="width: 170px;">Situação em 31/12/2025</th>
+                                            <th class="text-center" style="width: 80px;">Ações</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="irpf-table-dividas-body"></tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                    </div>
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <!-- ================= MODALS PROFESSIONAIS ================= -->
+    <div id="modal-backdrop" class="modal-backdrop"></div>
+
+    <!-- Modal: Lançamento Financeiro (Transação) -->
+    <div id="modal-transaction" class="modal-dialog-pro">
+        <div class="modal-dialog-header">
+            <div>
+                <h3 class="modal-dialog-title" id="modal-tx-title">Novo Lançamento Financeiro</h3>
+                <p class="modal-dialog-desc">Preencha os dados da movimentação contábil</p>
+            </div>
+            <button class="modal-btn-close" data-close-modal><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        
+        <form id="form-transaction" class="modal-dialog-body" onsubmit="event.preventDefault(); App.saveTransaction();">
+            <!-- Operação Selector -->
+            <div class="form-type-selector">
+                <label class="type-radio-label active" data-tx-type="expense">
+                    <input type="radio" name="tx-type" value="expense" checked>
+                    <i class="fa-solid fa-arrow-down"></i>
+                    <span>Despesa</span>
+                </label>
+                <label class="type-radio-label" data-tx-type="income">
+                    <input type="radio" name="tx-type" value="income">
+                    <i class="fa-solid fa-arrow-up"></i>
+                    <span>Receita</span>
+                </label>
+                <label class="type-radio-label" data-tx-type="transfer">
+                    <input type="radio" name="tx-type" value="transfer">
+                    <i class="fa-solid fa-right-left"></i>
+                    <span>Transferência</span>
+                </label>
+            </div>
+
+            <!-- Amount Input -->
+            <div class="amount-hero-input">
+                <span class="currency-prefix">R$</span>
+                <input type="text" id="tx-input-amount" class="amount-field tabular-nums" placeholder="0,00" required autofocus inputmode="decimal">
+            </div>
+
+            <div class="form-grid-2">
+                <div class="form-group span-2">
+                    <label class="form-label" for="tx-input-desc">Descrição do Lançamento <span class="req">*</span></label>
+                    <input type="text" id="tx-input-desc" class="form-input" placeholder="Ex: Pagamento Fornecedor / Salário Mensal / Supermercado" required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="tx-input-date">Data da Operação <span class="req">*</span></label>
+                    <input type="date" id="tx-input-date" class="form-input" required>
+                </div>
+
+                <!-- Categoria (Oculto em transferência) -->
+                <div class="form-group" id="group-tx-category">
+                    <label class="form-label" for="tx-select-category">Centro de Custo / Categoria <span class="req">*</span></label>
+                    <select id="tx-select-category" class="form-select">
+                        <option value="">Selecione a categoria...</option>
+                    </select>
+                </div>
+
+                <!-- Conta de Origem -->
+                <div class="form-group" id="group-tx-account">
+                    <label class="form-label" for="tx-select-account">Conta de Débito / Origem <span class="req">*</span></label>
+                    <select id="tx-select-account" class="form-select">
+                        <option value="">Selecione uma conta...</option>
+                    </select>
+                </div>
+
+                <!-- Conta de Destino (apenas para Transferência) -->
+                <div class="form-group" id="group-tx-account-to" style="display:none;">
+                    <label class="form-label" for="tx-select-account-to">Conta de Crédito / Destino <span class="req">*</span></label>
+                    <select id="tx-select-account-to" class="form-select">
+                        <option value="">Selecione a conta favorecida...</option>
+                    </select>
+                </div>
+
+                <!-- Cartão de Crédito (apenas para Despesas) -->
+                <div class="form-group" id="group-tx-card">
+                    <label class="form-label" for="tx-select-card">Cartão de Crédito (Opcional)</label>
+                    <select id="tx-select-card" class="form-select">
+                        <option value="">Nenhum (Débito em Conta)</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-grid-2">
+                <div class="form-group">
+                    <label class="form-label">Status da Liquidação</label>
+                    <div class="toggle-checkbox-row">
+                        <input type="checkbox" id="tx-check-paid" checked>
+                        <label for="tx-check-paid" class="toggle-check-label">
+                            <span class="custom-toggle"></span>
+                            <span id="tx-status-label-text">Efetivado / Pago</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="form-group span-2">
+                    <label class="form-label" for="tx-input-notes">Notas / Observações Adicionais</label>
+                    <input type="text" id="tx-input-notes" class="form-input" placeholder="Comprovante, tags, notas fiscais ou detalhes...">
+                </div>
+            </div>
+
+            <div class="modal-dialog-footer">
+                <button type="button" class="btn btn-outline" data-close-modal>Cancelar</button>
+                <button type="submit" class="btn btn-primary" id="btn-save-tx-submit">
+                    <i class="fa-solid fa-check"></i> Gravar Lançamento
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Modal: Conta Bancária -->
+    <div id="modal-account" class="modal-dialog-pro">
+        <div class="modal-dialog-header">
+            <div>
+                <h3 class="modal-dialog-title" id="modal-acc-title">Cadastrar Instituição Financeira</h3>
+                <p class="modal-dialog-desc">Configuração de conta e saldo de abertura</p>
+            </div>
+            <button class="modal-btn-close" data-close-modal><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <form id="form-account" class="modal-dialog-body" onsubmit="event.preventDefault(); App.saveAccount();">
+            <div class="form-grid-2">
+                <div class="form-group span-2">
+                    <label class="form-label" for="acc-name">Nome da Instituição / Conta <span class="req">*</span></label>
+                    <input type="text" id="acc-name" class="form-input" placeholder="Ex: Itaú Personalité, Nubank, BTG Pactual" required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="acc-type">Tipo de Conta <span class="req">*</span></label>
+                    <select id="acc-type" class="form-select" required>
+                        <option value="checking">Conta Corrente</option>
+                        <option value="savings">Poupança</option>
+                        <option value="investment">Investimentos / Custódia</option>
+                        <option value="wallet">Carteira / Cofre Físico</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="acc-balance">Saldo Inicial / Atual (BRL) <span class="req">*</span></label>
+                    <input type="text" id="acc-balance" class="form-input tabular-nums" placeholder="0,00" required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Cor de Identificação</label>
+                    <div class="color-palette-pro" id="acc-color-picker">
+                        <button type="button" class="palette-btn active" data-color="#3B82F6" style="background:#3B82F6;"></button>
+                        <button type="button" class="palette-btn" data-color="#10B981" style="background:#10B981;"></button>
+                        <button type="button" class="palette-btn" data-color="#8B5CF6" style="background:#8B5CF6;"></button>
+                        <button type="button" class="palette-btn" data-color="#F59E0B" style="background:#F59E0B;"></button>
+                        <button type="button" class="palette-btn" data-color="#64748B" style="background:#64748B;"></button>
+                        <button type="button" class="palette-btn" data-color="#0F172A" style="background:#0F172A; border:1px solid #334155;"></button>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Ícone Representativo</label>
+                    <div class="icon-palette-pro" id="acc-icon-picker">
+                        <button type="button" class="icon-btn active" data-icon="fa-building-columns"><i class="fa-solid fa-building-columns"></i></button>
+                        <button type="button" class="icon-btn" data-icon="fa-vault"><i class="fa-solid fa-vault"></i></button>
+                        <button type="button" class="icon-btn" data-icon="fa-chart-line"><i class="fa-solid fa-chart-line"></i></button>
+                        <button type="button" class="icon-btn" data-icon="fa-wallet"><i class="fa-solid fa-wallet"></i></button>
+                        <button type="button" class="icon-btn" data-icon="fa-money-bill-transfer"><i class="fa-solid fa-money-bill-transfer"></i></button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="modal-dialog-footer">
+                <button type="button" class="btn btn-outline" data-close-modal>Cancelar</button>
+                <button type="submit" class="btn btn-primary"><i class="fa-solid fa-check"></i> Salvar Conta</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Modal: Cartão de Crédito -->
+    <div id="modal-card" class="modal-dialog-pro">
+        <div class="modal-dialog-header">
+            <div>
+                <h3 class="modal-dialog-title" id="modal-card-title">Novo Cartão de Crédito</h3>
+                <p class="modal-dialog-desc">Configurações de emissor, limite e ciclos de fatura</p>
+            </div>
+            <button class="modal-btn-close" data-close-modal><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <form id="form-card" class="modal-dialog-body" onsubmit="event.preventDefault(); App.saveCard();">
+            <div class="form-grid-2">
+                <div class="form-group">
+                    <label class="form-label" for="card-name">Identificação do Cartão <span class="req">*</span></label>
+                    <input type="text" id="card-name" class="form-input" placeholder="Ex: Mastercard Black Titanium" required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="card-digits">Últimos 4 Dígitos <span class="req">*</span></label>
+                    <input type="text" id="card-digits" class="form-input tabular-nums" placeholder="Ex: 9104" maxlength="4" pattern="\d{4}" oninput="this.value = this.value.replace(/\D/g, '').slice(0, 4)" required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="card-brand">Bandeira Emissora <span class="req">*</span></label>
+                    <select id="card-brand" class="form-select" required>
+                        <option value="mastercard">Mastercard</option>
+                        <option value="visa">Visa</option>
+                        <option value="amex">American Express</option>
+                        <option value="elo">Elo</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="card-limit">Limite Total de Crédito (BRL) <span class="req">*</span></label>
+                    <input type="text" id="card-limit" class="form-input tabular-nums" placeholder="0,00" required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="card-closing">Dia do Fechamento da Fatura <span class="req">*</span></label>
+                    <input type="number" id="card-closing" class="form-input" min="1" max="31" placeholder="Ex: 25" required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="card-due">Dia do Vencimento da Fatura <span class="req">*</span></label>
+                    <input type="number" id="card-due" class="form-input" min="1" max="31" placeholder="Ex: 5" required>
+                </div>
+
+                <div class="form-group span-2">
+                    <label class="form-label">Estilo do Cartão Virtual</label>
+                    <div class="color-palette-pro" id="card-theme-picker">
+                        <button type="button" class="palette-btn active" data-theme="titanium" style="background: linear-gradient(135deg, #1e293b, #0f172a);" title="Titanium Dark"></button>
+                        <button type="button" class="palette-btn" data-theme="emerald" style="background: linear-gradient(135deg, #064e3b, #022c22);" title="Emerald Forest"></button>
+                        <button type="button" class="palette-btn" data-theme="purple" style="background: linear-gradient(135deg, #4c1d95, #2e1065);" title="Ultraviolet"></button>
+                        <button type="button" class="palette-btn" data-theme="gold" style="background: linear-gradient(135deg, #78350f, #451a03);" title="Gold Platinum"></button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="modal-dialog-footer" style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
+                <button type="button" id="btn-delete-card-modal" class="btn btn-outline btn-danger-subtle" style="display: none;" onclick="App.deleteCurrentEditingCard()">
+                    <i class="fa-solid fa-trash-can"></i> Excluir Cartão
+                </button>
+                <div style="display: flex; gap: 10px; margin-left: auto;">
+                    <button type="button" class="btn btn-outline" data-close-modal>Cancelar</button>
+                    <button type="submit" class="btn btn-primary"><i class="fa-solid fa-check"></i> Salvar Cartão</button>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <!-- Modal: Orçamento -->
+    <div id="modal-budget" class="modal-dialog-pro">
+        <div class="modal-dialog-header">
+            <div>
+                <h3 class="modal-dialog-title" id="modal-budget-title">Definir Teto de Gastos</h3>
+                <p class="modal-dialog-desc">Estabeleça uma meta orçamentária máxima mensal</p>
+            </div>
+            <button class="modal-btn-close" data-close-modal><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <form id="form-budget" class="modal-dialog-body" onsubmit="event.preventDefault(); App.saveBudget();">
+            <div class="form-group">
+                <label class="form-label" for="budget-category-select">Categoria de Despesa <span class="req">*</span></label>
+                <select id="budget-category-select" class="form-select" required></select>
+            </div>
+            <div class="form-group">
+                <label class="form-label" for="budget-amount-input">Teto Mensal Permitido (BRL) <span class="req">*</span></label>
+                <input type="text" id="budget-amount-input" class="form-input tabular-nums" placeholder="0,00" required>
+            </div>
+
+            <div class="modal-dialog-footer">
+                <button type="button" class="btn btn-outline" data-close-modal>Cancelar</button>
+                <button type="submit" class="btn btn-primary"><i class="fa-solid fa-check"></i> Definir Teto</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Modal: Categoria -->
+    <div id="modal-category" class="modal-dialog-pro">
+        <div class="modal-dialog-header">
+            <div>
+                <h3 class="modal-dialog-title" id="modal-category-title">Nova Categoria</h3>
+                <p class="modal-dialog-desc">Classificação analítica de fluxos monetários</p>
+            </div>
+            <button class="modal-btn-close" data-close-modal><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <form id="form-category" class="modal-dialog-body" onsubmit="event.preventDefault(); App.saveCategory();">
+            <div class="form-grid-2">
+                <div class="form-group span-2">
+                    <label class="form-label" for="cat-name-input">Nome da Categoria <span class="req">*</span></label>
+                    <input type="text" id="cat-name-input" class="form-input" placeholder="Ex: Software & Assinaturas, Alimentação, Dividendos" required>
+                </div>
+                <div class="form-group span-2">
+                    <label class="form-label" for="cat-type-select">Natureza Financeira <span class="req">*</span></label>
+                    <select id="cat-type-select" class="form-select" required>
+                        <option value="expense">Despesa (Centro de Custo)</option>
+                        <option value="income">Receita (Origem de Renda)</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Ícone Profissional</label>
+                <div class="icon-palette-pro grid-extended" id="cat-icon-picker">
+                    <button type="button" class="icon-btn active" data-icon="fa-utensils"><i class="fa-solid fa-utensils"></i></button>
+                    <button type="button" class="icon-btn" data-icon="fa-car"><i class="fa-solid fa-car"></i></button>
+                    <button type="button" class="icon-btn" data-icon="fa-house"><i class="fa-solid fa-house"></i></button>
+                    <button type="button" class="icon-btn" data-icon="fa-briefcase-medical"><i class="fa-solid fa-briefcase-medical"></i></button>
+                    <button type="button" class="icon-btn" data-icon="fa-graduation-cap"><i class="fa-solid fa-graduation-cap"></i></button>
+                    <button type="button" class="icon-btn" data-icon="fa-cart-shopping"><i class="fa-solid fa-cart-shopping"></i></button>
+                    <button type="button" class="icon-btn" data-icon="fa-laptop-code"><i class="fa-solid fa-laptop-code"></i></button>
+                    <button type="button" class="icon-btn" data-icon="fa-bolt"><i class="fa-solid fa-bolt"></i></button>
+                    <button type="button" class="icon-btn" data-icon="fa-money-bill-wave"><i class="fa-solid fa-money-bill-wave"></i></button>
+                    <button type="button" class="icon-btn" data-icon="fa-arrow-trend-up"><i class="fa-solid fa-arrow-trend-up"></i></button>
+                    <button type="button" class="icon-btn" data-icon="fa-plane"><i class="fa-solid fa-plane"></i></button>
+                    <button type="button" class="icon-btn" data-icon="fa-ellipsis"><i class="fa-solid fa-ellipsis"></i></button>
+                </div>
+            </div>
+
+            <div class="modal-dialog-footer">
+                <button type="button" class="btn btn-outline" data-close-modal>Cancelar</button>
+                <button type="submit" class="btn btn-primary"><i class="fa-solid fa-check"></i> Gravar Categoria</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Modal IRPF: Bens e Direitos -->
+    <div id="modal-irpf-bem" class="modal-dialog-pro">
+        <div class="modal-dialog-header">
+            <div>
+                <span class="govbr-modal-badge"><i class="fa-solid fa-landmark"></i> Ficha: Bens e Direitos</span>
+                <h3 class="modal-dialog-title" id="modal-bem-title">Cadastrar Bem ou Direito</h3>
+                <p class="modal-dialog-desc">Campos oficiais conforme exigido pela Receita Federal do Brasil</p>
+            </div>
+            <button class="modal-btn-close" data-close-modal><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <form id="form-irpf-bem" class="modal-dialog-body" onsubmit="event.preventDefault(); App.saveIrpfBem();">
+            <div class="form-grid-2">
+                <div class="form-group span-2">
+                    <label class="form-label">Grupo de Bens <span class="req">*</span></label>
+                    <select id="irpf-bem-grupo" class="form-select" required onchange="App.handleIrpfGrupoChange()">
+                        <option value="06">06 - Depósitos à Vista e Numerário (Contas Correntes, Poupança)</option>
+                        <option value="04">04 - Aplicações e Investimentos (CDB, Renda Fixa, Tesouro Direto)</option>
+                        <option value="07">07 - Fundos e Ações / Renda Variável (FIIs, ETFs, Ações)</option>
+                        <option value="01">01 - Bens Imóveis (Apartamento, Casa, Terreno, Imóvel Comercial)</option>
+                        <option value="02">02 - Bens Móveis (Veículos Automotores, Barcos, Aeronaves)</option>
+                        <option value="99">99 - Outros Bens e Direitos</option>
+                    </select>
+                </div>
+                <div class="form-group span-2">
+                    <label class="form-label">Código do Item <span class="req">*</span></label>
+                    <select id="irpf-bem-codigo" class="form-select" required>
+                        <option value="01">01 - Depósito em Conta Corrente no País</option>
+                        <option value="02">02 - Caderneta de Poupança</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Localização (País)</label>
+                    <input type="text" class="form-input" value="105 - Brasil" readonly style="opacity: 0.7;">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">CNPJ da Instituição / Emissor</label>
+                    <input type="text" id="irpf-bem-cnpj" class="form-input" placeholder="00.000.000/0000-00">
+                </div>
+                <div class="form-group span-2">
+                    <label class="form-label">Discriminação Detalhada <span class="req">*</span></label>
+                    <textarea id="irpf-bem-disc" class="form-input form-textarea" rows="3" placeholder="Ex: Conta corrente nº 12345-6, Agência 7890, Banco Itaú S.A., CNPJ 60.701.190/0001-04. Saldo em custódia." required></textarea>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Situação em 31/12/2024 (R$)</label>
+                    <input type="text" id="irpf-bem-val-ant" class="form-input tabular-nums" placeholder="0,00">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Situação em 31/12/2025 (R$) <span class="req">*</span></label>
+                    <input type="text" id="irpf-bem-val-atual" class="form-input tabular-nums" placeholder="0,00" required>
+                </div>
+            </div>
+            <div class="modal-dialog-footer">
+                <button type="button" class="btn btn-outline" data-close-modal>Cancelar</button>
+                <button type="submit" class="btn btn-primary"><i class="fa-solid fa-check"></i> Salvar na Declaração</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Modal IRPF: Rendimentos Tributáveis PJ -->
+    <div id="modal-irpf-tributavel" class="modal-dialog-pro">
+        <div class="modal-dialog-header">
+            <div>
+                <span class="govbr-modal-badge"><i class="fa-solid fa-file-invoice-dollar"></i> Ficha: Rendimentos Tributáveis de PJ</span>
+                <h3 class="modal-dialog-title" id="modal-tributavel-title">Informar Fonte Pagadora</h3>
+                <p class="modal-dialog-desc">Transcrição fiel do Informe de Rendimentos anual</p>
+            </div>
+            <button class="modal-btn-close" data-close-modal><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <form id="form-irpf-tributavel" class="modal-dialog-body" onsubmit="event.preventDefault(); App.saveIrpfTributavel();">
+            <div class="form-grid-2">
+                <div class="form-group">
+                    <label class="form-label">CNPJ da Fonte Pagadora <span class="req">*</span></label>
+                    <input type="text" id="irpf-trib-cnpj" class="form-input" placeholder="00.000.000/0000-00" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Nome Empresarial / Razão Social <span class="req">*</span></label>
+                    <input type="text" id="irpf-trib-nome" class="form-input" placeholder="Ex: Minha Empresa Tecnologia LTDA" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Total de Rendimentos Recebidos (R$) <span class="req">*</span></label>
+                    <input type="text" id="irpf-trib-rendimentos" class="form-input tabular-nums" placeholder="0,00" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Contribuição Previdenciária (INSS)</label>
+                    <input type="text" id="irpf-trib-inss" class="form-input tabular-nums" placeholder="0,00">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Imposto Retido na Fonte (IRRF)</label>
+                    <input type="text" id="irpf-trib-irrf" class="form-input tabular-nums" placeholder="0,00">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">13º Salário Líquido</label>
+                    <input type="text" id="irpf-trib-13" class="form-input tabular-nums" placeholder="0,00">
+                </div>
+            </div>
+            <div class="modal-dialog-footer">
+                <button type="button" class="btn btn-outline" data-close-modal>Cancelar</button>
+                <button type="submit" class="btn btn-primary"><i class="fa-solid fa-check"></i> Gravar Fonte Pagadora</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Modal IRPF: Rendimentos Isentos -->
+    <div id="modal-irpf-isento" class="modal-dialog-pro">
+        <div class="modal-dialog-header">
+            <div>
+                <span class="govbr-modal-badge"><i class="fa-solid fa-shield-halved"></i> Ficha: Rendimentos Isentos</span>
+                <h3 class="modal-dialog-title" id="modal-isento-title">Novo Rendimento Isento</h3>
+                <p class="modal-dialog-desc">Dividendos, juros de poupança, LCI/LCA e valores isentos</p>
+            </div>
+            <button class="modal-btn-close" data-close-modal><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <form id="form-irpf-isento" class="modal-dialog-body" onsubmit="event.preventDefault(); App.saveIrpfIsento();">
+            <div class="form-grid-2">
+                <div class="form-group span-2">
+                    <label class="form-label">Tipo de Rendimento <span class="req">*</span></label>
+                    <select id="irpf-isento-tipo" class="form-select" required>
+                        <option value="09">09 - Lucros e dividendos recebidos pelo titular</option>
+                        <option value="12">12 - Rendimentos de cadernetas de poupança, letras hipotecárias, LCI e LCA</option>
+                        <option value="14">14 - Transferências patrimoniais - doações e heranças</option>
+                        <option value="26">26 - Outros rendimentos isentos e não tributáveis</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">CNPJ da Fonte Pagadora</label>
+                    <input type="text" id="irpf-isento-cnpj" class="form-input" placeholder="00.000.000/0000-00">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Nome da Fonte Pagadora <span class="req">*</span></label>
+                    <input type="text" id="irpf-isento-fonte" class="form-input" placeholder="Ex: Banco Itaú / XP Investimentos / Fundo Imobiliário" required>
+                </div>
+                <div class="form-group span-2">
+                    <label class="form-label">Valor Total do Rendimento Isento (R$) <span class="req">*</span></label>
+                    <input type="text" id="irpf-isento-valor" class="form-input tabular-nums" placeholder="0,00" required>
+                </div>
+            </div>
+            <div class="modal-dialog-footer">
+                <button type="button" class="btn btn-outline" data-close-modal>Cancelar</button>
+                <button type="submit" class="btn btn-primary"><i class="fa-solid fa-check"></i> Salvar Rendimento Isento</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Modal IRPF: Pagamentos Efetuados -->
+    <div id="modal-irpf-pagamento" class="modal-dialog-pro">
+        <div class="modal-dialog-header">
+            <div>
+                <span class="govbr-modal-badge"><i class="fa-solid fa-receipt"></i> Ficha: Pagamentos Efetuados</span>
+                <h3 class="modal-dialog-title" id="modal-pagto-title">Novo Pagamento Efetuado</h3>
+                <p class="modal-dialog-desc">Despesas dedutíveis: médicos, dentistas, hospitais, instrução e planos de saúde</p>
+            </div>
+            <button class="modal-btn-close" data-close-modal><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <form id="form-irpf-pagamento" class="modal-dialog-body" onsubmit="event.preventDefault(); App.saveIrpfPagamento();">
+            <div class="form-grid-2">
+                <div class="form-group span-2">
+                    <label class="form-label">Código do Pagamento <span class="req">*</span></label>
+                    <select id="irpf-pagto-codigo" class="form-select" required>
+                        <option value="26">26 - Planos de Saúde no Brasil</option>
+                        <option value="10">10 - Médicos no Brasil</option>
+                        <option value="11">11 - Dentistas no Brasil</option>
+                        <option value="21">21 - Hospitais, Clínicas e Laboratórios no Brasil</option>
+                        <option value="01">01 - Instrução no Brasil (Escolas, Faculdades e Pós-Graduação)</option>
+                        <option value="36">36 - Previdência Complementar (PGBL)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Nome do Prestador / Empresa <span class="req">*</span></label>
+                    <input type="text" id="irpf-pagto-nome" class="form-input" placeholder="Ex: Dr. Roberto / Bradesco Saúde / Colégio" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">CPF / CNPJ do Prestador <span class="req">*</span></label>
+                    <input type="text" id="irpf-pagto-doc" class="form-input" placeholder="000.000.000-00 ou CNPJ" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Valor Pago (R$) <span class="req">*</span></label>
+                    <input type="text" id="irpf-pagto-valor" class="form-input tabular-nums" placeholder="0,00" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Parcela Não Dedutível / Reembolsada</label>
+                    <input type="text" id="irpf-pagto-reembolso" class="form-input tabular-nums" placeholder="0,00">
+                </div>
+            </div>
+            <div class="modal-dialog-footer">
+                <button type="button" class="btn btn-outline" data-close-modal>Cancelar</button>
+                <button type="submit" class="btn btn-primary"><i class="fa-solid fa-check"></i> Gravar Pagamento</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Modal IRPF: Dívidas e Ônus Reais -->
+    <div id="modal-irpf-divida" class="modal-dialog-pro">
+        <div class="modal-dialog-header">
+            <div>
+                <span class="govbr-modal-badge"><i class="fa-solid fa-hand-holding-dollar"></i> Ficha: Dívidas e Ônus Reais</span>
+                <h3 class="modal-dialog-title" id="modal-divida-title">Registrar Dívida ou Ônus</h3>
+                <p class="modal-dialog-desc">Empréstimos, financiamentos e obrigações com bancos ou terceiros</p>
+            </div>
+            <button class="modal-btn-close" data-close-modal><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <form id="form-irpf-divida" class="modal-dialog-body" onsubmit="event.preventDefault(); App.saveIrpfDivida();">
+            <div class="form-grid-2">
+                <div class="form-group span-2">
+                    <label class="form-label">Código da Dívida <span class="req">*</span></label>
+                    <select id="irpf-divida-codigo" class="form-select" required>
+                        <option value="11">11 - Estabelecimento bancário comercial</option>
+                        <option value="12">12 - Sociedades de crédito, financiamento e investimento</option>
+                        <option value="13">13 - Outras pessoas jurídicas</option>
+                        <option value="14">14 - Pessoas físicas</option>
+                    </select>
+                </div>
+                <div class="form-group span-2">
+                    <label class="form-label">Discriminação <span class="req">*</span></label>
+                    <textarea id="irpf-divida-disc" class="form-input form-textarea" rows="3" placeholder="Ex: Financiamento Imobiliário junto ao Banco Santander (Brasil) S.A., Contrato nº 98765. Saldo devedor." required></textarea>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Situação em 31/12/2024 (R$)</label>
+                    <input type="text" id="irpf-divida-val-ant" class="form-input tabular-nums" placeholder="0,00">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Situação em 31/12/2025 (R$) <span class="req">*</span></label>
+                    <input type="text" id="irpf-divida-val-atual" class="form-input tabular-nums" placeholder="0,00" required>
+                </div>
+            </div>
+            <div class="modal-dialog-footer">
+                <button type="button" class="btn btn-outline" data-close-modal>Cancelar</button>
+                <button type="submit" class="btn btn-primary"><i class="fa-solid fa-check"></i> Salvar Dívida</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Confirm Modal -->
+    <div id="modal-confirm" class="modal-dialog-pro modal-sm">
+        <div class="modal-dialog-header">
+            <div style="display: flex; align-items: center; gap: 12px;">
+                <div class="confirm-alert-icon">
+                    <i class="fa-solid fa-triangle-exclamation"></i>
+                </div>
+                <div>
+                    <h3 class="modal-dialog-title">Confirmar Exclusão</h3>
+                    <p class="modal-dialog-desc">Esta ação não poderá ser desfeita</p>
+                </div>
+            </div>
+            <button class="modal-btn-close" data-close-modal><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div class="modal-dialog-body" style="padding: 24px 24px 16px 24px;">
+            <p id="confirm-dialog-msg" style="color: var(--text-secondary); font-size: 13.5px; line-height: 1.6; margin: 0; word-break: break-word;">Tem certeza que deseja excluir este item? Esta ação não pode ser desfeita.</p>
+        </div>
+        <div class="modal-confirm-footer">
+            <button type="button" class="btn btn-outline" data-close-modal>Cancelar</button>
+            <button type="button" class="btn btn-danger" id="btn-confirm-execute"><i class="fa-solid fa-trash-can"></i> Confirmar Exclusão</button>
+        </div>
+    </div>
+
+    <!-- Notification Toast -->
+    <div id="toast-notification" class="toast-notification">
+        <i class="toast-icon fa-solid fa-circle-check"></i>
+        <div class="toast-body">
+            <span class="toast-title" id="toast-title">Sucesso</span>
+            <span class="toast-desc" id="toast-desc">Operação realizada com êxito.</span>
+        </div>
+    </div>
+
+    <!-- Chart.js Engine -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
